@@ -1,0 +1,184 @@
+/* --- Dracula Pro Color Palette --- */
+@define-color bg          #282a36;
+@define-color current_ln  #44475a;
+@define-color fg          #f8f8f2;
+@define-color comment     #6272a4;
+@define-color cyan        #8be9fd;
+@define-color green       #50fa7b;
+@define-color orange      #ffb86c;
+@define-color pink        #ff79c6;
+@define-color purple      #bd93f9;
+@define-color red         #ff5555;
+@define-color yellow      #f1fa8c;
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "Font Awesome 6 Free", "Font Awesome 6 Brands", sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    border: none;
+    border-radius: 0;
+}
+
+/* The Bar background itself */
+window#waybar {
+    background-color: rgba(40, 42, 54, 0.85); /* Transparent Dracula BG */
+    border-bottom: 2px solid @current_ln;
+    color: @fg;
+    transition-property: background-color;
+    transition-duration: .5s;
+}
+
+window#waybar.hidden {
+    opacity: 0.2;
+}
+
+/* Clean up module spacing and strip block backgrounds */
+#clock,
+#battery,
+#cpu,
+#memory,
+#disk,
+#temperature,
+#backlight,
+#network,
+#pulseaudio,
+#wireplumber,
+#custom-media,
+#tray,
+#mode,
+#idle_inhibitor,
+#scratchpad,
+#power-profiles-daemon,
+#mpd,
+#language,
+#keyboard-state,
+#bluetooth,
+#custom-power {
+    padding: 0 12px;
+    background-color: transparent; /* Removes the blocks from image_881865.png */
+    color: @fg;
+}
+
+/* --- Left Modules: Workspaces --- */
+#workspaces button {
+    padding: 0 8px;
+    background-color: transparent;
+    color: @comment;
+    border-bottom: 3px solid transparent;
+}
+
+#workspaces button:hover {
+    background: rgba(68, 71, 90, 0.4);
+    color: @fg;
+    box-shadow: none;
+}
+
+#workspaces button.focused, #workspaces button.active {
+    color: @purple;
+    border-bottom: 3px solid @purple;
+}
+
+#workspaces button.urgent {
+    color: @red;
+    border-bottom: 3px solid @red;
+}
+
+/* --- Center Modules: Window Title --- */
+#window {
+    color: @cyan;
+}
+
+/* --- Right Modules: Individual Accents --- */
+#clock {
+    color: @purple;
+}
+
+#pulseaudio {
+    color: @yellow;
+}
+
+#pulseaudio.muted {
+    color: @comment;
+}
+
+#network {
+    color: @cyan;
+}
+
+#network.disconnected {
+    color: @red;
+}
+
+#bluetooth {
+    color: @pink;
+}
+
+#cpu {
+    color: @green;
+}
+
+#memory {
+    color: @orange;
+}
+
+#temperature {
+    color: @yellow;
+}
+
+#temperature.critical {
+    color: @red;
+}
+
+#backlight {
+    color: @cyan;
+}
+
+#battery {
+    color: @green;
+}
+
+#battery.charging, #battery.plugged {
+    color: @green;
+}
+
+#battery.critical:not(.charging) {
+    color: @red;
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: steps(12);
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+@keyframes blink {
+    to {
+        color: @fg;
+    }
+}
+
+#power-profiles-daemon {
+    color: @orange;
+}
+
+#idle_inhibitor {
+    color: @pink;
+}
+
+#custom-power {
+    color: @red;
+    padding-right: 15px;
+}
+
+#tray {
+    color: @fg;
+}
+
+#mode {
+    background-color: @current_ln;
+    color: @pink;
+    border-bottom: 3px solid @pink;
+}
+
+#scratchpad {
+    color: @yellow;
+}
