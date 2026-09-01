@@ -36,7 +36,7 @@ client.placeholder      $bg     $bg     $fg     $bg       $bg
 # AUTOSTART
 # ==========================================
 # 1. Set the official Dracula wallpaper natively via Wayland
-exec_always swaybg -i /home/helgaardtc/dotfiles/assets/dracula-arch.png -m fill
+exec_always swaybg -i ~/dotfiles/assets/dracula-arch.png -m fill
 
 # 2. System Tray Apps
 exec --no-startup-id nm-applet
@@ -168,3 +168,6 @@ bindsym XF86MonBrightnessUp exec brightnessctl set 5%+
 # Keyboard Backlight (F3, F4)
 bindsym XF86KbdBrightnessDown exec brightnessctl --device='*kbd_backlight' set 10%-
 bindsym XF86KbdBrightnessUp exec brightnessctl --device='*kbd_backlight' set 10%+
+
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP

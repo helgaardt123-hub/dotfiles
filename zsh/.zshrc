@@ -99,3 +99,6 @@ export BW_SESSION=$(systemctl --user show-environment | grep '^BW_SESSION=' | cu
 eval "$(starship init zsh)"
 
 export PATH="$HOME/.local/bin:$PATH"
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=sway
