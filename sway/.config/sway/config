@@ -1,15 +1,9 @@
 # ==========================================
-# SWAY NATIVE CONFIGURATION
+# 1. VARIABLES & THEMING (DRACULA)
 # ==========================================
-# Set the Mod key to Super (Windows Key)
 set $mod Mod4
+font pango:JetBrainsMono Nerd Font 10
 
-# Font for window titles and bar
-font pango:Hack Nerd Font 12, FontAwesome 12
-
-# ==========================================
-# DRACULA COLOR PALETTE
-# ==========================================
 set $bg      #282a36
 set $fg      #f8f8f2
 set $sel     #44475a
@@ -22,74 +16,117 @@ set $purple  #bd93f9
 set $red     #ff5555
 set $yellow  #f1fa8c
 
-# ==========================================
-# WINDOW COLORS
-# ==========================================
-# class                 border  backgr. text    indicator child_border
-client.focused          $purple $purple $fg     $pink     $purple
-client.focused_inactive $sel    $bg     $fg     $sel      $sel
-client.unfocused        $bg     $bg     $cmt    $bg       $bg
-client.urgent           $red    $red    $fg     $red      $red
-client.placeholder      $bg     $bg     $fg     $bg       $bg
+# Hardware Cursor Integration
+seat seat0 xcursor_theme Bibata-Modern-Classic 24
 
 # ==========================================
-# AUTOSTART
+# 2. OUTPUT & DISPLAY
 # ==========================================
-# 1. Set the official Dracula wallpaper natively via Wayland
-exec_always swaybg -i ~/dotfiles/assets/dracula-arch.png -m fill
+output eDP-1 max_render_time 6
+output eDP-1 subpixel rgb
+output * bg /home/helgaardtc/dotfiles/assets/dracula-arch.png fill
 
-# 2. System Tray Apps
-exec --no-startup-id nm-applet
+# ==========================================
+# 3. WAYLAND ENVIRONMENT & PORTALS
+# ==========================================
+exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME QT_QPA_PLATFORM XCURSOR_THEME XCURSOR_SIZE
+exec hash dbus-update-activation-environment 2>/dev/null && \
+     dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway QT_QPA_PLATFORMTHEME=qt6ct QT_QPA_PLATFORM="wayland;xcb" XCURSOR_THEME=Bibata-Modern-Classic XCURSOR_SIZE=24
+exec systemctl --user start sway-session.target
+
+# ==========================================
+# 4. AUTOSTART DAEMONS
+# ==========================================
+exec --no-startup-id easyeffects --gapplication-service
+
+# System Tray & UI
+exec dunst
+exec nm-applet --indicator
 exec --no-startup-id blueman-applet
 
-# ==========================================
-# KEYBINDINGS
-# ==========================================
-# Core Tools
-bindsym $mod+Return exec kitty
-bindsym $mod+Shift+q kill
-# Modern Wayland Screenshot Pipeline
-bindsym Print exec grim -g "$(slurp)" - | swappy -f -
-
-# --- LAUNCHER & LOCKSCREEN ---
-# Dracula-themed Wayland launcher (bemenu replaces dmenu)
-# bindsym $mod+d exec bemenu-run -nb "#282a36" -nf "#f8f8f2" -sb "#bd93f9" -sf "#282a36" -fn "Hack 12"
-bindsym $mod+d exec wofi --show drun
-# Wayland-native lock screen
-bindsym $mod+Shift+x exec "rbw lock && swaylock -c 282a36"
-
-# Vim-style focus navigation
-bindsym $mod+j focus left
-bindsym $mod+k focus down
-bindsym $mod+l focus up
-bindsym $mod+semicolon focus right
-
-# Vim-style window movement
-bindsym $mod+Shift+j move left
-bindsym $mod+Shift+k move down
-bindsym $mod+Shift+l move up
-bindsym $mod+Shift+semicolon move right
-
-# Layout Management
-bindsym $mod+h split h
-bindsym $mod+v split v
-bindsym $mod+f fullscreen toggle
-bindsym $mod+s layout stacking
-bindsym $mod+w layout tabbed
-bindsym $mod+e layout toggle split
-bindsym $mod+Shift+space floating toggle
-bindsym $mod+space focus mode_toggle
+# Utilities
+exec wl-paste --type text --watch cliphist store
+exec wl-paste --type image --watch cliphist store
+exec_always pkill -x espanso; espanso daemon
+exec ~/.local/bin/bw-unlocker
+exec rbw unlock
 
 # ==========================================
-# WORKSPACES
+# 5. WINDOW DECORATIONS & LAYOUT
 # ==========================================
-# Workspace Navigation
+gaps inner 8
+gaps outer 4
+smart_gaps on
+smart_borders on
+
+default_border pixel 2
+default_floating_border pixel 2
+titlebar_border_thickness 0
+
+# class                 border   bground  text     indicator child_border
+client.focused          $purple  $bg      $fg      $green    $purple
+client.focused_inactive $sel     $bg      $cmt     $sel      $sel
+client.unfocused        $bg      $bg      $cmt     $bg       $bg
+client.urgent           $red     $bg      $fg      $red      $red
+client.placeholder      $bg      $bg      $fg      $bg       $bg
+
+# Target Visual Studio Code (Native Wayland)
+for_window [app_id="(?i)code.*"] {
+    border pixel 2
+    inhibit_idle visible
+}
+for_window [app_id="com.microsoft.VSCode"] {
+    border pixel 2
+    inhibit_idle visible
+}
+
+# ==========================================
+# 6. WORKSPACES
+# ==========================================
 set $ws1 "1: "
 set $ws2 "2: "
 set $ws3 "3: "
 set $ws4 "4: "
 set $ws5 "5: "
 
+# ==========================================
+# 7. STATUS BAR
+# ==========================================
+bar {
+    swaybar_command waybar
+}
+
+# ==========================================
+# 8. KEYBINDINGS
+# ==========================================
+# --- System Control ---
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r reload
+bindsym $mod+Shift+q kill
+
+# --- Launchers & Apps ---
+bindsym $mod+Return exec kitty
+bindsym $mod+d exec wofi --show drun
+bindsym $mod+Shift+x exec "rbw lock && swaylock --color 282a36 --inside-color 21222c --ring-color bd93f9 --key-hl-color 50fa7b --line-color 44475a --separator-color 44475a --inside-ver-color 6272a4 --ring-ver-color 8be9fd --inside-wrong-color ff5555 --ring-wrong-color ff5555"
+
+# --- Wayland Utilities ---
+bindsym Print exec grim -g "$(slurp)" - | swappy -f -
+bindsym $mod+Shift+v exec cliphist list | wofi --dmenu | cliphist decode | wl-copy
+bindsym $mod+z exec ~/.config/sway/type-snippet.sh
+bindsym $mod+p exec rofi-rbw --selector wofi --clipboarder wl-copy --typer wtype
+
+# --- Focus & Navigation (Vim-style) ---
+bindsym $mod+j focus left
+bindsym $mod+k focus down
+bindsym $mod+l focus up
+bindsym $mod+semicolon focus right
+
+bindsym $mod+Shift+j move left
+bindsym $mod+Shift+k move down
+bindsym $mod+Shift+l move up
+bindsym $mod+Shift+semicolon move right
+
+# --- Workspace Switching ---
 bindsym $mod+1 workspace $ws1
 bindsym $mod+2 workspace $ws2
 bindsym $mod+3 workspace $ws3
@@ -102,72 +139,36 @@ bindsym $mod+Shift+3 move container to workspace $ws3
 bindsym $mod+Shift+4 move container to workspace $ws4
 bindsym $mod+Shift+5 move container to workspace $ws5
 
-# ==========================================
-# SYSTEM CONTROL & GAPS
-# ==========================================
-bindsym $mod+Shift+c reload
-bindsym $mod+Shift+r reload
+# --- Layout Management ---
+bindsym $mod+h split h
+bindsym $mod+v split v
+bindsym $mod+f fullscreen toggle
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
 
-# Gaps configuration
-gaps inner 10
-gaps outer 5
-smart_gaps on
-
-# Remove window title bars globally
-default_border pixel 2
-default_floating_border pixel 2
-
-# ==========================================
-# THE BAR
-# ==========================================
-bar {
-    swaybar_command waybar
-}
-
-exec dunst
-
-exec nm-applet --indicator
-
-exec ~/.local/bin/bw-unlocker
-
-exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK; systemctl --user start sway-session.target
-
-exec swayidle -w \
-    timeout 180 'swaylock -f -c 000000' \
-    timeout 300 'swaymsg "output * dpms off"' \
-    resume 'swaymsg "output * dpms on"' \
-    before-sleep 'swaylock -f -c 000000'
-
-exec wl-paste --type text --watch cliphist store
-exec wl-paste --type image --watch cliphist store
-
-bindsym $mod+Shift+v exec cliphist list | wofi --dmenu | cliphist decode | wl-copy
-
-exec espanso daemon
-
-bindsym $mod+z exec ~/.config/sway/type-snippet.sh
-
-bindsym $mod+p exec rofi-rbw --selector wofi --clipboarder wl-copy --typer wtype
-
-# Prime the Bitwarden Vault on boot
-exec rbw unlock
-
-# ==========================================
-# Hardware Function Keys
-# ==========================================
-
-# Audio Volume (F10, F11, F12)
+# --- Hardware Function Keys ---
 bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
 bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
 bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
-
-# Screen Brightness (F5, F6)
 bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
 bindsym XF86MonBrightnessUp exec brightnessctl set 5%+
-
-# Keyboard Backlight (F3, F4)
 bindsym XF86KbdBrightnessDown exec brightnessctl --device='*kbd_backlight' set 10%-
 bindsym XF86KbdBrightnessUp exec brightnessctl --device='*kbd_backlight' set 10%+
 
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
-exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+# Lock screen and restore display power on resume
+exec swayidle -w \
+    before-sleep 'swaylock -f -c 282a36' \
+    after-resume 'swaymsg "output * power on"'
+
+# Bluetooth Headset Media Controls
+bindsym --locked XF86AudioPlay exec playerctl -p spotify,chromium play-pause
+bindsym --locked XF86AudioPause exec playerctl -p spotify,chromium play-pause
+bindsym --locked XF86AudioNext exec playerctl -p spotify,chromium next
+bindsym --locked XF86AudioPrev exec playerctl -p spotify,chromium previous
+
+# Fallback bindcodes for AVRCP Play/Pause (keycode 208/209)
+bindcode --locked 208 exec playerctl play-pause
+bindcode --locked 209 exec playerctl play-pause
