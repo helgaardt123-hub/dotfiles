@@ -80,6 +80,8 @@ for_window [app_id="com.microsoft.VSCode"] {
     inhibit_idle visible
 }
 
+for_window [app_id="spotify"] border pixel 2
+
 # ==========================================
 # 6. WORKSPACES
 # ==========================================
@@ -101,13 +103,32 @@ bar {
 # ==========================================
 # --- System Control ---
 bindsym $mod+Shift+c reload
-bindsym $mod+Shift+r reload
+
+# --- Resize Mode (Vim-style matching j/k/l/;) ---
+mode "resize" {
+    bindsym j resize shrink width 20px
+    bindsym k resize grow height 20px
+    bindsym l resize shrink height 20px
+    bindsym semicolon resize grow width 20px
+
+    # Fine-grained 5px adjustments with Shift
+    bindsym Shift+j resize shrink width 5px
+    bindsym Shift+k resize grow height 5px
+    bindsym Shift+l resize shrink height 5px
+    bindsym Shift+semicolon resize grow width 5px
+
+    # Exit resize mode
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym $mod+Shift+r mode "default"
+}
+bindsym $mod+Shift+r mode "resize"
 bindsym $mod+Shift+q kill
 
 # --- Launchers & Apps ---
 bindsym $mod+Return exec kitty
 bindsym $mod+d exec wofi --show drun
-bindsym $mod+Shift+x exec "rbw lock && swaylock --color 282a36 --inside-color 21222c --ring-color bd93f9 --key-hl-color 50fa7b --line-color 44475a --separator-color 44475a --inside-ver-color 6272a4 --ring-ver-color 8be9fd --inside-wrong-color ff5555 --ring-wrong-color ff5555"
+bindsym $mod+Shift+x exec "rbw lock && swaylock"
 
 # --- Wayland Utilities ---
 bindsym Print exec grim -g "$(slurp)" - | swappy -f -
@@ -160,7 +181,9 @@ bindsym XF86KbdBrightnessUp exec brightnessctl --device='*kbd_backlight' set 10%
 
 # Lock screen and restore display power on resume
 exec swayidle -w \
-    before-sleep 'swaylock -f -c 282a36' \
+    timeout 600 'swaymsg "output * power off"' \
+    resume 'swaymsg "output * power on"' \
+    before-sleep 'rbw lock; swaylock -f' \
     after-resume 'swaymsg "output * power on"'
 
 # Bluetooth Headset Media Controls
